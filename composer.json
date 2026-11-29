@@ -1,0 +1,76 @@
+{
+    "name": "prajwal89/laravel-logs-mcp",
+    "description": "Safe, paginated, redacted MCP access to Laravel logs",
+    "keywords": [
+        "laravel",
+        "log",
+        "logs",
+        "mcp",
+        "mcp-server",
+        "ai",
+        "agents",
+        "observability",
+        "log-viewer"
+    ],
+    "license": "MIT",
+    "type": "library",
+    "homepage": "https://github.com/prajwal89/laravel-logs-mcp",
+    "support": {
+        "issues": "https://github.com/prajwal89/laravel-logs-mcp/issues",
+        "source": "https://github.com/prajwal89/laravel-logs-mcp"
+    },
+    "authors": [
+        {
+            "name": "Prajwal Hallale",
+            "email": "prajwalhallale89@gmail.com"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "illuminate/cache": "^11.0|^12.0|^13.0",
+        "illuminate/console": "^11.0|^12.0|^13.0",
+        "illuminate/http": "^11.0|^12.0|^13.0",
+        "illuminate/routing": "^11.0|^12.0|^13.0",
+        "illuminate/support": "^11.0|^12.0|^13.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/mcp": "^1.1",
+        "laravel/pint": "^1.24",
+        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "pestphp/pest": "^3.8|^4.0|^5.0"
+    },
+    "suggest": {
+        "laravel/mcp": "Required for the MCP server (^1.1)"
+    },
+    "autoload": {
+        "psr-4": {
+            "Prajwal89\\LaravelLogsMcp\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Prajwal89\\LaravelLogsMcp\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "pest",
+        "test:coverage": "pest --coverage",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "format": "pint",
+        "format:test": "pint --test"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Prajwal89\\LaravelLogsMcp\\LaravelLogsMcpServiceProvider"
+            ]
+        }
+    }
+}
