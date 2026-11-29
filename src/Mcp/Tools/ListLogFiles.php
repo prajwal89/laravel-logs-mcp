@@ -16,9 +16,10 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 use Prajwal89\LaravelLogsMcp\LogFileLocator;
+use Prajwal89\LaravelLogsMcp\ValueObjects\LogFile;
 
 #[Name('list_log_files')]
-#[Description('List the allowlisted log files, newest first. Each file reports its name, byte size, modified time, and whether it is today\'s file. The absolute path is never returned.')]
+#[Description("List the allowlisted log files, newest first. Each file reports its name, byte size, modified time, and whether it is today's file. The absolute path is never returned.")]
 #[IsReadOnly]
 #[IsIdempotent]
 #[IsDestructive(false)]
@@ -39,7 +40,7 @@ class ListLogFiles extends Tool
     {
         return Response::structured([
             'files' => array_map(
-                static fn ($file): array => $file->toArray(),
+                static fn (LogFile $file): array => $file->toArray(),
                 $this->locator->list(),
             ),
         ]);

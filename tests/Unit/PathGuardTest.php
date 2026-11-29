@@ -77,7 +77,7 @@ it('does not echo a server path in the exception message', function (): void {
     try {
         $this->guard->resolve('missing.log', [$this->dir]);
         $this->fail('Expected the guard to reject the file.');
-    } catch (LogFileNotAllowedException $exception) {
-        expect($exception->getMessage())->not->toContain($this->dir);
+    } catch (LogFileNotAllowedException $logFileNotAllowedException) {
+        expect($logFileNotAllowedException->getMessage())->not->toContain($this->dir);
     }
 });

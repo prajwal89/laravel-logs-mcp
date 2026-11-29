@@ -199,7 +199,11 @@ composer install
 composer test
 composer analyse
 composer format:test
+composer refactor:test
+composer check
 ```
+
+`composer check` runs Pint, PHPStan, Rector, and Pest in one go.
 
 Tests use [Orchestra Testbench](https://github.com/orchestral/testbench), temporary directories, and an in-memory cache. They never read or write your `storage/logs`.
 

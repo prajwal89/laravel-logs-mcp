@@ -3,5 +3,6 @@ vendor/
 node_modules/
 .phpunit.cache/
 .phpunit.result.cache
+.rector.cache/
 .idea/
 .vscode/

@@ -13,18 +13,18 @@ use Prajwal89\LaravelLogsMcp\ValueObjects\LogEntry;
 use Prajwal89\LaravelLogsMcp\ValueObjects\LogPage;
 
 /** @internal */
-final class LogReader
+final readonly class LogReader
 {
     public function __construct(
-        private readonly LogFileLocator $locator,
-        private readonly LogEntryParser $parser,
-        private readonly Redactor $redactor,
-        private readonly int $pageSize = 25,
-        private readonly int $maxPageSize = 100,
-        private readonly int $maxEntryChars = 4000,
-        private readonly int $maxPageBytes = 524288,
-        private readonly int $maxScanBytes = 4194304,
-        private readonly string $defaultMinLevel = 'warning',
+        private LogFileLocator $locator,
+        private LogEntryParser $parser,
+        private Redactor $redactor,
+        private int $pageSize = 25,
+        private int $maxPageSize = 100,
+        private int $maxEntryChars = 4000,
+        private int $maxPageBytes = 524288,
+        private int $maxScanBytes = 4194304,
+        private string $defaultMinLevel = 'warning',
     ) {}
 
     /**
@@ -169,7 +169,7 @@ final class LogReader
         $stoppedAtSince = false;
 
         foreach (array_reverse($entries) as $entry) {
-            if ($since !== null && $entry->timestamp < $since) {
+            if ($since instanceof DateTimeImmutable && $entry->timestamp < $since) {
                 $stoppedAtSince = true;
                 break;
             }

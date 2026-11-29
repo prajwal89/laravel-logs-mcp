@@ -72,7 +72,7 @@ jobs:
 
   quality:
     runs-on: ubuntu-latest
-    name: Pint and PHPStan
+    name: Pint, PHPStan and Rector
 
     steps:
       - name: Checkout
@@ -97,3 +97,6 @@ jobs:
 
       - name: Run static analysis
         run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: Check refactoring opportunities
+        run: vendor/bin/rector process --dry-run --no-progress-bar

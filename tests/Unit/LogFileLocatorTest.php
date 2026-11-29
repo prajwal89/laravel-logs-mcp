@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Prajwal89\LaravelLogsMcp\LogFileLocator;
+use Prajwal89\LaravelLogsMcp\ValueObjects\LogFile;
 
 require_once __DIR__ . '/../Support/temp-dir.php';
 
@@ -21,7 +22,7 @@ it('lists log files newest first', function (): void {
 
     $files = (new LogFileLocator([$this->dir]))->list();
 
-    expect(array_map(fn ($file): string => $file->name, $files))->toBe([
+    expect(array_map(fn (LogFile $file): string => $file->name, $files))->toBe([
         'laravel-2026-11-29.log',
         'laravel-2026-11-28.log',
         'laravel-2026-11-27.log',
@@ -74,7 +75,7 @@ it('ignores files that the path guard rejects', function (): void {
     file_put_contents($this->dir . '/laravel.log', 'test');
     symlink('/etc/passwd', $this->dir . '/linked.log');
 
-    $names = array_map(fn ($file): string => $file->name, (new LogFileLocator([$this->dir]))->list());
+    $names = array_map(fn (LogFile $file): string => $file->name, (new LogFileLocator([$this->dir]))->list());
 
     expect($names)->toBe(['laravel.log']);
 });

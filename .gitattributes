@@ -4,6 +4,7 @@
 /tests export-ignore
 /phpunit.xml.dist export-ignore
 /phpstan.neon.dist export-ignore
+/rector.php export-ignore
 /pint.json export-ignore
 /.editorconfig export-ignore
 /.gitattributes export-ignore

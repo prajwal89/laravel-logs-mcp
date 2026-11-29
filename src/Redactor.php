@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Prajwal89\LaravelLogsMcp;
 
 /** @internal */
-final class Redactor
+final readonly class Redactor
 {
     /**
      * @param  array<string, bool>  $options
      */
-    public function __construct(private readonly array $options = [])
+    public function __construct(private array $options = [])
     {
         //
     }

@@ -10,18 +10,18 @@ use Prajwal89\LaravelLogsMcp\Support\PathGuard;
 use Prajwal89\LaravelLogsMcp\ValueObjects\LogFile;
 
 /** @internal */
-final class LogFileLocator
+final readonly class LogFileLocator
 {
-    private readonly PathGuard $guard;
+    private PathGuard $guard;
 
     /**
      * @param  list<string>  $paths
      * @param  list<string>  $patterns
      */
     public function __construct(
-        private readonly array $paths,
-        private readonly array $patterns = ['*.log'],
-        private readonly ?DateTimeImmutable $now = null,
+        private array $paths,
+        private array $patterns = ['*.log'],
+        private ?DateTimeImmutable $now = null,
         ?PathGuard $guard = null,
     ) {
         $this->guard = $guard ?? new PathGuard;

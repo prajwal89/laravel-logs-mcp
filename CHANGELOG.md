@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Rector configuration and `composer refactor`, `composer refactor:test`, and
+  `composer check` scripts. CI now checks for pending Rector refactorings alongside
+  Pint and PHPStan.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added

@@ -81,7 +81,7 @@ class LaravelLogsMcpServiceProvider extends ServiceProvider
         $mcp = (array) config('laravel-logs-mcp.mcp', []);
         $paths = $mcp['paths'] ?? config('laravel-logs-mcp.paths', []);
 
-        return array_values(array_filter((array) $paths, 'is_string'));
+        return array_values(array_filter((array) $paths, is_string(...)));
     }
 
     /**
@@ -92,6 +92,6 @@ class LaravelLogsMcpServiceProvider extends ServiceProvider
         $mcp = (array) config('laravel-logs-mcp.mcp', []);
         $files = $mcp['files'] ?? config('laravel-logs-mcp.files', ['*.log']);
 
-        return array_values(array_filter((array) $files, 'is_string'));
+        return array_values(array_filter((array) $files, is_string(...)));
     }
 }

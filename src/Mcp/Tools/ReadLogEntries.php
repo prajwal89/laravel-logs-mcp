@@ -18,6 +18,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 use Prajwal89\LaravelLogsMcp\Exceptions\LogFileNotAllowedException;
 use Prajwal89\LaravelLogsMcp\LogEntryParser;
 use Prajwal89\LaravelLogsMcp\LogReader;
+use Prajwal89\LaravelLogsMcp\ValueObjects\LogEntry;
 
 #[Name('read_log_entries')]
 #[Description('Read log entries newest first, in bounded, redacted pages. Call without a cursor for the newest page, then pass the returned next_cursor to page backwards. Entries are split on log entry boundaries, so a stack trace stays attached to its header.')]
@@ -99,7 +100,7 @@ class ReadLogEntries extends Tool
         }
 
         return Response::structured([
-            'entries' => array_map(static fn ($entry): array => $entry->toArray(), $page->entries),
+            'entries' => array_map(static fn (LogEntry $entry): array => $entry->toArray(), $page->entries),
             'next_cursor' => $page->nextCursor,
             'has_more' => $page->hasMore,
             'scanned_bytes' => $page->scannedBytes,
