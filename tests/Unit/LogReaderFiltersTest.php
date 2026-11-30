@@ -43,6 +43,39 @@ it('raises the minimum level when asked', function (): void {
     expect($page->entries)->toHaveCount(3);
 });
 
+it('returns only the exact levels when asked', function (): void {
+    $page = $this->reader->page('laravel.log', null, 10, ['exact_levels' => ['error']]);
+
+    expect($page->entries)->toHaveCount(3)
+        ->and(implode("\n", array_map(fn ($entry): string => $entry->message, $page->entries)))
+        ->not->toContain('warning entry');
+});
+
+it('returns a non contiguous set of exact levels', function (): void {
+    $page = $this->reader->page('laravel.log', null, 10, ['exact_levels' => ['debug', 'warning']]);
+
+    expect($page->entries)->toHaveCount(2)
+        ->and(implode("\n", array_map(fn ($entry): string => $entry->message, $page->entries)))
+        ->toContain('debug entry')
+        ->toContain('warning entry')
+        ->not->toContain('info entry');
+});
+
+it('falls back to the default level when exact levels is empty', function (): void {
+    $page = $this->reader->page('laravel.log', null, 10, ['exact_levels' => []]);
+
+    expect($page->entries)->toHaveCount(4);
+});
+
+it('prefers exact levels over a minimum level', function (): void {
+    $page = $this->reader->page('laravel.log', null, 10, [
+        'min_level' => 'debug',
+        'exact_levels' => ['error'],
+    ]);
+
+    expect($page->entries)->toHaveCount(3);
+});
+
 it('filters by a since bound', function (): void {
     $page = $this->reader->page('laravel.log', null, 10, ['since' => '2026-11-29T10:03:00']);
 

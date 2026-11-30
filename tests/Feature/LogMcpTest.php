@@ -124,6 +124,30 @@ it('rejects a traversal path without echoing a server path', function (): void {
         ->assertDontSee(base_path());
 });
 
+it('filters by exact levels through the tool', function (): void {
+    logsMcpLogFile($this->dir, 'laravel.log', implode("\n", [
+        '[2026-11-29 10:00:00] local.WARNING: warning entry',
+        '[2026-11-29 10:01:00] local.ERROR: error entry',
+        '[2026-11-29 10:02:00] local.CRITICAL: critical entry',
+    ]) . "\n");
+
+    LogsServer::tool(ReadLogEntries::class, ['file' => 'laravel.log', 'exact_levels' => ['error']])
+        ->assertOk()
+        ->assertSee('error entry')
+        ->assertDontSee('warning entry')
+        ->assertDontSee('critical entry');
+});
+
+it('rejects exact levels together with a minimum level', function (): void {
+    logsMcpLogFile($this->dir, 'laravel.log', '[2026-11-29 10:00:00] local.ERROR: entry');
+
+    LogsServer::tool(ReadLogEntries::class, [
+        'file' => 'laravel.log',
+        'min_level' => 'warning',
+        'exact_levels' => ['error'],
+    ])->assertHasErrors(['exact levels']);
+});
+
 it('redacts an email and a bearer token', function (): void {
     logsMcpLogFile(
         $this->dir,

@@ -36,7 +36,8 @@ class LogsServer extends Server
         Call list_log_files first to see the allowlisted files. Then call read_log_entries with no
         cursor to get the newest entries, and pass the returned next_cursor to page backwards in
         time. Pages are capped, long entries are truncated and say so, and the default minimum
-        level is warning. Every returned entry is redacted.
+        level is warning. Pass exact_levels instead of min_level to return only specific levels.
+        Every returned entry is redacted.
         MARKDOWN;
 
     public function __construct(Transport $transport, Repository $config)

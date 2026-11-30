@@ -55,6 +55,11 @@ class ReadLogEntries extends Tool
                 ->string()
                 ->enum(array_keys(LogEntryParser::LEVELS))
                 ->description('Lowest level to return. Defaults to warning.'),
+            'exact_levels' => $schema
+                ->array()
+                ->items($schema->string()->enum(array_keys(LogEntryParser::LEVELS)))
+                ->max(8)
+                ->description('Return only these exact levels, for example [warning, error]. Use instead of min_level, not with it. An empty list falls back to min_level.'),
             'since' => $schema
                 ->string()
                 ->max(40)
@@ -73,6 +78,8 @@ class ReadLogEntries extends Tool
             'cursor' => ['nullable', 'string', 'max:512'],
             'limit' => ['nullable', 'integer', 'min:1', 'max:100'],
             'min_level' => ['nullable', 'string', 'in:' . implode(',', array_keys(LogEntryParser::LEVELS))],
+            'exact_levels' => ['nullable', 'array', 'max:8', 'prohibits:min_level'],
+            'exact_levels.*' => ['string', 'in:' . implode(',', array_keys(LogEntryParser::LEVELS))],
             'since' => ['nullable', 'date'],
             'query' => ['nullable', 'string', 'max:200'],
         ]);
@@ -84,6 +91,7 @@ class ReadLogEntries extends Tool
                 limit: isset($validated['limit']) ? (int) $validated['limit'] : null,
                 filters: [
                     'min_level' => isset($validated['min_level']) ? (string) $validated['min_level'] : null,
+                    'exact_levels' => isset($validated['exact_levels']) ? array_values((array) $validated['exact_levels']) : null,
                     'since' => isset($validated['since']) ? (string) $validated['since'] : null,
                     'query' => isset($validated['query']) ? (string) $validated['query'] : null,
                 ],

@@ -84,9 +84,9 @@ The endpoint answers `POST` only. `GET` returns `405` with `Allow: POST`.
 | Tool | What it returns | Arguments |
 |---|---|---|
 | `list_log_files` | Allowlisted files newest first, with name, bytes, modified time, and whether the file is today's. Never an absolute path. | None |
-| `read_log_entries` | A page of entries newest first, plus `next_cursor`, `has_more`, `scanned_bytes`, and `redactions`. | `file` (required), `cursor`, `limit` 1 to 100, `min_level`, `since`, `query` |
+| `read_log_entries` | A page of entries newest first, plus `next_cursor`, `has_more`, `scanned_bytes`, and `redactions`. | `file` (required), `cursor`, `limit` 1 to 100, `min_level`, `exact_levels`, `since`, `query` |
 
-`read_log_entries` defaults to `warning` and above. A file outside the allowlist returns `unknown_file`. A cursor whose file changed returns `stale_cursor` with a hint to retry without one.
+`read_log_entries` defaults to `warning` and above. Pass `exact_levels` to return only specific levels; it replaces `min_level`, so send one or the other. A file outside the allowlist returns `unknown_file`. A cursor whose file changed returns `stale_cursor` with a hint to retry without one.
 
 ## Safe by default
 
@@ -110,6 +110,7 @@ The MCP server uses an internal reader engine. It lists files in the configured 
 - Page one is the newest data. `next_cursor` walks backwards in time.
 - `limit` is clamped to `max_page_size`.
 - `min_level` accepts `debug`, `info`, `notice`, `warning`, `error`, `critical`, `alert`, or `emergency`.
+- `exact_levels` is a list of levels to return exactly, for example `[warning, error]`. It replaces `min_level`, so send one or the other. An empty list falls back to `default_min_level`.
 - `since` accepts a date, for example `2026-11-29T00:00:00Z`.
 - `query` is a case-insensitive substring match, not a regular expression.
 - One page never reads more than `max_page_bytes` or scans more than `max_scan_bytes`.

@@ -33,7 +33,7 @@ final readonly class LogReader
      * Pages are byte cursors read backwards from EOF, so page one is the
      * newest data and the cost of a page does not grow with the file size.
      *
-     * @param  array{min_level?: string|null, since?: string|null, query?: string|null}  $filters
+     * @param  array{min_level?: string|null, exact_levels?: list<string>|null, since?: string|null, query?: string|null}  $filters
      */
     public function page(string $file, ?string $cursor = null, ?int $limit = null, array $filters = []): LogPage
     {
@@ -51,10 +51,11 @@ final readonly class LogReader
 
         $limit = max(1, min($limit ?? $this->pageSize, $this->maxPageSize));
         $minRank = LogEntryParser::levelRank($this->normalizeLevel($filters['min_level'] ?? null));
+        $exactRanks = $this->normalizeExactLevels($filters['exact_levels'] ?? null);
         $since = $this->parseSince($filters['since'] ?? null);
         $query = $this->normalizeQuery($filters['query'] ?? null);
 
-        [$entries, $scanned] = $this->scan($logFile->path, $end, $limit, $minRank, $since, $query);
+        [$entries, $scanned] = $this->scan($logFile->path, $end, $limit, $minRank, $exactRanks, $since, $query);
 
         $selected = array_slice($entries, 0, $limit);
         $hasMore = count($entries) > count($selected);
@@ -110,6 +111,7 @@ final readonly class LogReader
     }
 
     /**
+     * @param  array<int, true>|null  $exactRanks  Ranks to keep, or null for a minimum rank.
      * @return array{0: list<LogEntry>, 1: int}
      */
     private function scan(
@@ -117,6 +119,7 @@ final readonly class LogReader
         int $end,
         int $limit,
         int $minRank,
+        ?array $exactRanks,
         ?DateTimeImmutable $since,
         ?string $query,
     ): array {
@@ -141,6 +144,7 @@ final readonly class LogReader
             [$entries, $stoppedAtSince] = $this->filterEntries(
                 $this->parser->parse($content, $windowStart),
                 $minRank,
+                $exactRanks,
                 $since,
                 $query,
             );
@@ -161,9 +165,10 @@ final readonly class LogReader
 
     /**
      * @param  list<LogEntry>  $entries  In file order.
+     * @param  array<int, true>|null  $exactRanks  Ranks to keep, or null for a minimum rank.
      * @return array{0: list<LogEntry>, 1: bool} Newest first, and whether the since bound stopped the scan.
      */
-    private function filterEntries(array $entries, int $minRank, ?DateTimeImmutable $since, ?string $query): array
+    private function filterEntries(array $entries, int $minRank, ?array $exactRanks, ?DateTimeImmutable $since, ?string $query): array
     {
         $filtered = [];
         $stoppedAtSince = false;
@@ -174,7 +179,11 @@ final readonly class LogReader
                 break;
             }
 
-            if ($entry->levelRank() < $minRank) {
+            if ($exactRanks !== null) {
+                if (!isset($exactRanks[$entry->levelRank()])) {
+                    continue;
+                }
+            } elseif ($entry->levelRank() < $minRank) {
                 continue;
             }
 
@@ -268,6 +277,35 @@ final readonly class LogReader
         }
 
         return strtolower($level);
+    }
+
+    /**
+     * Turn an exact level allowlist into a rank set.
+     *
+     * Null and an empty list mean "no exact filter", so the caller keeps the
+     * default minimum level. When a list is present it wins over min_level;
+     * the tool layer rejects sending both.
+     *
+     * @param  list<string>|null  $levels
+     * @return array<int, true>|null
+     */
+    private function normalizeExactLevels(?array $levels): ?array
+    {
+        if ($levels === null || $levels === []) {
+            return null;
+        }
+
+        $ranks = [];
+
+        foreach ($levels as $level) {
+            if ($level === '') {
+                continue;
+            }
+
+            $ranks[LogEntryParser::levelRank($level)] = true;
+        }
+
+        return $ranks === [] ? null : $ranks;
     }
 
     private function normalizeQuery(?string $query): ?string

@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `exact_levels` filter on `read_log_entries`, so a caller can return only specific levels instead of a minimum. It replaces `min_level` and the two cannot be sent together. An empty list falls back to `default_min_level`.
 - Rector configuration and `composer refactor`, `composer refactor:test`, and
   `composer check` scripts. CI now checks for pending Rector refactorings alongside
   Pint and PHPStan.
