@@ -3,6 +3,7 @@
 [![Latest Version](https://img.shields.io/packagist/v/prajwal89/laravel-logs-mcp.svg)](https://packagist.org/packages/prajwal89/laravel-logs-mcp)
 [![Tests](https://github.com/prajwal89/laravel-logs-mcp/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/prajwal89/laravel-logs-mcp/actions/workflows/tests.yml)
 [![License](https://img.shields.io/github/license/prajwal89/laravel-logs-mcp.svg)](LICENSE.md)
+[![prajwal89/laravel-logs-mcp MCP server](https://glama.ai/mcp/servers/prajwal89/laravel-logs-mcp/badges/score.svg)](https://glama.ai/mcp/servers/prajwal89/laravel-logs-mcp)
 
 **Safe, paginated MCP access to Laravel logs.**
 
